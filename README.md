@@ -14,12 +14,13 @@ please have a look at ReadMe_License.txt
 Version Info
 ------------
  
-* The current release version is 2.8.3  (2026-02-14)
+* The current release version is 2.8.4  (2026-11-30)
 
 * Recent changes for this release:
-  * the elements added: generic BLE and UDP receivers are now available!
-  
+  * the COM-port reader element now supports ASCII intergers (up to 8 channels, comma separated signed values)
+  * Neurobit runtime libraries updated   
 * Not-so-recent changes in recent releases worth mentioning:
+  * the elements added: generic BLE and UDP receivers are now available!
   * support for the new Neurobit Runtime v5.4!
   * support for new Brainflow version, serveral new compatible EEG amplifiers!
   * improved element captions
@@ -55,8 +56,7 @@ Link to Release and other Infos
   - http://openbci.com/forum/index.php?p=/discussion/90/brainbay-install-neurofeedback-tutorial
   - http://eeghacker.blogspot.co.at/2013/11/brainbay-eeg-visualization-software.html
 
-* If you want to modify or extend the software, the Visual Studio 2010
-  project files and all source modules are located in the 'src' folder.
+* If you want to modify or extend the software, the Visual Studio project files and all source modules are located in the 'src' folder. The current (free) community version Visual Studio 2026 works, but you need to install the MSVC v143 Build Tools (Installer -> Individual Components -> choose *MSVC v143 - VS2022 C++ x64/x86 build tools*)
 
 
 ## Installing and Using BrainBay under Linux:
