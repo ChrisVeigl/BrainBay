@@ -63,6 +63,11 @@ LRESULT CALLBACK ComReaderDlgHandler(HWND hDlg, UINT message, WPARAM wParam, LPA
 			SetDlgItemInt(hDlg,IDC_ACTVALUE,0,0);
 			SetDlgItemInt(hDlg,IDC_MINTIME,st->mintime,0);
 
+			SendDlgItemMessage( hDlg, IDC_RECVMODECOMBO, CB_ADDSTRING, 0,(LPARAM) (LPSTR) "raw 8 bit, mapped to port range") ;
+			SendDlgItemMessage( hDlg, IDC_RECVMODECOMBO, CB_ADDSTRING, 0,(LPARAM) (LPSTR) "raw 16 bit (low byte first), mapped to port range") ;
+			SendDlgItemMessage( hDlg, IDC_RECVMODECOMBO, CB_ADDSTRING, 0,(LPARAM) (LPSTR) "ASCII integer, CR or LF terminated") ;
+			SendDlgItemMessage( hDlg, IDC_RECVMODECOMBO, CB_SETCURSEL, (WPARAM) st->recvmode, 0L ) ;
+
 	        break;
 
 		case WM_CLOSE:
@@ -115,7 +120,15 @@ LRESULT CALLBACK ComReaderDlgHandler(HWND hDlg, UINT message, WPARAM wParam, LPA
 						CheckDlgButton(hDlg,IDC_CONNECTED, st->connected);
 					break;
 
-				case IDC_PERIOD:
+				case IDC_RECVMODECOMBO:
+					if (HIWORD(wParam)==CBN_SELCHANGE)
+					{
+						int sel=SendDlgItemMessage(hDlg, IDC_RECVMODECOMBO, CB_GETCURSEL, 0, 0 ) ;
+						if (sel!=CB_ERR) st->set_recvmode(sel);
+					}
+					break;
+
+				case IDC_MINTIME:
 					st->mintime=GetDlgItemInt(hDlg, IDC_MINTIME, 0,0);
 					break;
             }
@@ -250,9 +263,9 @@ BOOL COMREADEROBJ::BreakDownComPort()
 COMREADEROBJ::COMREADEROBJ(int num) : BASE_CL()
 {
 	inports = 1;
-	outports = 1;
+	outports = COMREADER_NUMOUTPORTS;
 	width=75;
-	strcpy(out_ports[0].out_name,"rcv");
+	for (int t=0;t<COMREADER_NUMOUTPORTS;t++) sprintf(out_ports[t].out_name,"ch%d",t+1);
 	strcpy(in_ports[0].in_name,"send");
 
 	comport=0;
@@ -263,10 +276,43 @@ COMREADEROBJ::COMREADEROBJ(int num) : BASE_CL()
 	sent=0;
 	act_value=0;
 	cnt=0;
-	mintime=100;
+	mintime=0;
 	baudrate=57600;
+	recvmode=COMREADER_MODE_RAW8;
+	asciilen=0;
+	asciioverflow=FALSE;
 	comdev=INVALID_HANDLE_VALUE;
 	
+}
+
+void COMREADEROBJ::set_recvmode(int mode)
+{
+	if ((mode < COMREADER_MODE_RAW8) || (mode > COMREADER_MODE_ASCIIINT)) mode=COMREADER_MODE_RAW8;
+	recvmode=mode;
+	// discard partially received data of the previous mode
+	outpos=inpos;
+	asciilen=0;
+	asciioverflow=FALSE;
+}
+
+// parses asciibuf as up to COMREADER_NUMOUTPORTS comma-separated integers;
+// returns the number of values, or 0 if any field is not a plain integer
+int COMREADEROBJ::parse_ascii_line(long * values)
+{
+	int num=0;
+	char * p=asciibuf;
+	while (num < COMREADER_NUMOUTPORTS)
+	{
+		char * endp;
+		values[num]=strtol(p,&endp,10);
+		if (endp==p) return 0;
+		while ((*endp==' ') || (*endp=='\t')) endp++;
+		num++;
+		if (*endp==0) return num;
+		if (*endp!=',') return 0;
+		p=endp+1;
+	}
+	return num;   // surplus values are ignored
 }
 	
 void COMREADEROBJ::make_dialog(void) 
@@ -275,10 +321,13 @@ void COMREADEROBJ::make_dialog(void)
 void COMREADEROBJ::load(HANDLE hFile) 
 {
 	load_object_basics(this);
+	outports = COMREADER_NUMOUTPORTS;   // sessions saved with the former single output port
 	load_property("comport",P_INT,&comport);
 	load_property("baudrate",P_INT,&baudrate);
 	load_property("connected",P_INT,&connected);
 	load_property("mintime",P_INT,&mintime);
+	load_property("receivemode",P_INT,&recvmode);
+	set_recvmode(recvmode);
 	if (connected) 
 	{ 
 		connected=SetupComPort(comport);
@@ -293,6 +342,7 @@ void COMREADEROBJ::save(HANDLE hFile)
 	save_property(hFile,"baudrate",P_INT,&baudrate);
 	save_property(hFile,"connected",P_INT,&connected);
 	save_property(hFile,"mintime",P_INT,&mintime);
+	save_property(hFile,"receivemode",P_INT,&recvmode);
 }
 	
 void COMREADEROBJ::incoming_data(int port, float value)
@@ -306,21 +356,69 @@ void COMREADEROBJ::work(void)
 
 	if (connected) 
 	{
-		cnt+= 1000.0f/(float) PACKETSPERSECOND;
-		if (cnt >= (float)mintime)
+		if (mintime)
 		{
-			cnt-= (float) mintime;
+			cnt+= 1000.0f/(float) PACKETSPERSECOND;
+			if (cnt >= (float)mintime)
+			{
+				cnt-= (float) mintime;
 
-			act_value=(unsigned char)((input1-(float)in_ports[0].in_min)/((float)in_ports[0].in_max-(float)in_ports[0].in_min)*256);
-	        WriteComPort(comdev, &act_value, 1);			
-			sent++;
+				act_value=(unsigned char)((input1-(float)in_ports[0].in_min)/((float)in_ports[0].in_max-(float)in_ports[0].in_min)*256);
+				WriteComPort(comdev, &act_value, 1);
+				sent++;
+			}
 		}
+		else cnt=0;
 
 		// attention: data lost in case of buffer overrun ..
 		i=ReadComPort(comdev,buffer, inpos,COMREADERBUFLEN);
 		received+=i;
 		inpos=(inpos+i) % COMREADERBUFLEN;
-		if (inpos!=outpos)
+		if (recvmode==COMREADER_MODE_RAW16)
+		{
+			unsigned int avail=(inpos+COMREADERBUFLEN-outpos) % COMREADERBUFLEN;
+			if (avail>=2)
+			{
+				unsigned int raw=buffer[outpos] | (buffer[(outpos+1) % COMREADERBUFLEN] << 8);
+				float act_outvalue = (float)raw / 65536 * ((float)out_ports[0].out_max -(float)out_ports[0].out_min) + (float)out_ports[0].out_min;
+				pass_values(0,act_outvalue);
+				outpos= (outpos+2) % COMREADERBUFLEN;
+				processed+=2;
+			}
+		}
+		else if (recvmode==COMREADER_MODE_ASCIIINT)
+		{
+			// consume bytes up to (and including) the next line terminator
+			long values[COMREADER_NUMOUTPORTS];
+			while (inpos!=outpos)
+			{
+				char c=(char)buffer[outpos];
+				outpos= (outpos+1) % COMREADERBUFLEN;
+				processed++;
+				if ((c=='\r') || (c=='\n'))
+				{
+					int num_values=0;
+					if ((asciilen>0) && !asciioverflow)
+					{
+						asciibuf[asciilen]=0;
+						num_values=parse_ascii_line(values);
+					}
+					asciilen=0;
+					asciioverflow=FALSE;
+					if (num_values)
+					{
+						for (int t=0;t<num_values;t++) pass_values(t,(float)values[t]);
+						break;
+					}
+				}
+				else if (!asciioverflow)
+				{
+					if (asciilen < (int)sizeof(asciibuf)-1) asciibuf[asciilen++]=c;
+					else asciioverflow=TRUE;
+				}
+			}
+		}
+		else if (inpos!=outpos)
 		{
 			float act_outvalue = (float)buffer[outpos] / 256 * ((float)out_ports[0].out_max -(float)out_ports[0].out_min) + (float)out_ports[0].out_min;
 			pass_values(0,act_outvalue);

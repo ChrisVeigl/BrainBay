@@ -19,6 +19,12 @@
 
 #include "brainBay.h"
 #define COMREADERBUFLEN 4096
+#define COMREADER_NUMOUTPORTS 8
+#define COMREADER_ASCIIBUFLEN 128
+
+#define COMREADER_MODE_RAW8      0   // one byte mapped to the port range
+#define COMREADER_MODE_RAW16     1   // two bytes (low byte first) mapped to the port range
+#define COMREADER_MODE_ASCIIINT  2   // signed ASCII integer, terminated by CR or LF
 
 class COMREADEROBJ : public BASE_CL
 {
@@ -31,6 +37,10 @@ class COMREADEROBJ : public BASE_CL
 	HANDLE comdev;
 	unsigned int baudrate,comport,connected;
 	unsigned int inpos,outpos, received,processed, sent;
+	int recvmode;
+	char asciibuf[COMREADER_ASCIIBUFLEN];
+	int asciilen;
+	BOOL asciioverflow;
 	unsigned char buffer[COMREADERBUFLEN];
 
 	DWORD dwRead;
@@ -51,6 +61,8 @@ class COMREADEROBJ : public BASE_CL
 	void incoming_data(int port, float value);
 	
 	void work(void);
+	void set_recvmode(int mode);
+	int parse_ascii_line(long * values);
 
 	
 	~COMREADEROBJ();

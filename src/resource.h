@@ -827,6 +827,7 @@
 #define IDC_BF_TIMEOUT                  1580
 #define IDC_STREAMCOMBO                 1580
 #define IDC_OPENED                      1581
+#define IDC_RECVMODECOMBO               1582
 #define IDM_SETTINGS                    32771
 #define IDM_LOADCONFIG                  32779
 #define IDM_SAVECONFIG                  32780
@@ -1020,7 +1021,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        273
 #define _APS_NEXT_COMMAND_VALUE         32979
-#define _APS_NEXT_CONTROL_VALUE         1568
+#define _APS_NEXT_CONTROL_VALUE         1583
 #define _APS_NEXT_SYMED_VALUE           110
 #endif
 #endif
