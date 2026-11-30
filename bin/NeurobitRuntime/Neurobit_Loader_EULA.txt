@@ -1,0 +1,70 @@
+Neurobit Loader end user license (EULA)
+--------------------------------------------
+
+THIS DOCUMENT IS A LEGAL AND ENFORCEABLE CONTRACT BETWEEN YOU AND THE LICENSOR 
+(AS DEFINED BELOW), CONCERNING THE SOFTWARE CODE AND RELATED DOCUMENTATION 
+(COLLECTIVELY "THE SOFTWARE"). PLEASE READ THIS DOCUMENT CAREFULLY BEFORE USING 
+THE SOFTWARE. IF YOU DO NOT AGREE TO ANY OF ITS TERMS AND CONDITIONS, YOU 
+SHOULD NOT USE THE SOFTWARE AND SHOULD REMOVE ALL ITS COPIES.
+
+The Neurobit Loader application enables firmware update and checking data 
+link for equipment by Neurobit Systems (the "Hardware").
+
+1. Copyright
+Copyright (c) 2010-2026 NEUROBIT SYSTEMS Marcin Kocikowski (the "Licensor"). 
+All rights reserved. The Software is protected by copyright law and 
+international treaty provisions.
+
+2. License
+The Licensor is willing to grant you a non-exclusive, royalty-free license 
+after your acceptance of all its terms and conditions. Your rights and 
+obligations with respect to the use of the Software:
+
+YOU MAY:
+A. use the Software with a computer application supporting the Hardware;
+
+B. make one archival copy of the Software;
+
+C. redistribute the Software in unmodified form, solely as part of your 
+own application supporting the Hardware, provided that this license accompanies 
+it.
+
+YOU MAY NOT:
+A. sublicense, sell, rent, lease, replicate or distribute any portion of the 
+Software in any form, apart from cases explicitly specified in this license;
+
+B. decompile, disassemble, or reverse engineer in other ways any parts of 
+the Software, except to the extent expressly permitted by mandatory applicable 
+law;
+
+C. use the Software with an application not supporting the Hardware;
+
+D. use the Software for beyond the intended use of the Hardware or where its 
+failure could lead to personal injury;
+
+E. keep any copy of the Software, if you transfer ownership of an application
+including the Software;
+
+F. use the Software in any manner not authorized by this license;
+
+G. remove or alter copyright notices or the Licensor's markings.
+
+3. Limited liability
+To the maximum extent permitted by applicable law, the Licensor shall not be 
+liable for any indirect, incidental or consequential damages arising from the 
+use of the Software. This does not limit liability that cannot be excluded 
+under applicable law, including for wilful misconduct.
+
+4. Disclaimer of warranties
+We have made reasonable efforts to ensure that this Software operates 
+correctly. Nevertheless, to the maximum extent permitted by applicable 
+law, the Software is provided "as is," without express or implied warranty 
+of any kind.
+
+5. Termination
+This license terminates automatically if you fail to comply with its terms; 
+you must then destroy all copies.
+
+6. Governing law
+This license is governed by the laws of Poland. Disputes with non-consumers 
+shall be resolved by the court competent for the Licensor's registered address.
